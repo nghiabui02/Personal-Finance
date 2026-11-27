@@ -1,10 +1,12 @@
-const TZ = process.env.NEXT_PUBLIC_TIMEZONE
+// The app's money calendar. Pinned rather than left to the runtime: a server in
+// UTC or a phone abroad would otherwise file late-evening spending under the
+// wrong day.
+export const APP_TIME_ZONE = process.env.NEXT_PUBLIC_TIMEZONE || 'Asia/Ho_Chi_Minh'
 
-// Returns local date as YYYY-MM-DD, respecting NEXT_PUBLIC_TIMEZONE env var.
-// Falls back to browser/system timezone when env is not set.
+// Returns the date as YYYY-MM-DD in APP_TIME_ZONE.
 export function localYMD(date: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {
-    timeZone: TZ ?? undefined,
+    timeZone: APP_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

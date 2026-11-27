@@ -143,7 +143,8 @@ export default function DebtDetailClient({
                         </p>
                         {ev.note && <p className="text-xs text-gray-400 truncate mt-0.5">{ev.note}</p>}
                         <p className="text-[10px] text-gray-400 mt-0.5">
-                          {formatMonthDayYear(new Date(ev.paid_at + 'T00:00:00'), locale)}
+                          {/* paid_at is a timestamp written as midnight of the chosen day */}
+                          {formatMonthDayYear(new Date(ev.paid_at.slice(0, 10) + 'T00:00:00'), locale)}
                         </p>
                       </div>
                       <p className={`text-sm font-semibold tabular-nums shrink-0 ${

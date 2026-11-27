@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import { type Debt } from '@/lib/api/debts'
 import { BRAND_HEX, MONEY_IN } from '@/lib/utils/colors'
-import { formatMonthDayYear } from '@/lib/utils/date'
+import { formatMonthDayYear, localYMD } from '@/lib/utils/date'
 
 /**
  * How a debt looks, shared by the card on the list and the header of its own
@@ -20,7 +20,7 @@ export function describeDebt(debt: Debt) {
   return {
     isLend,
     isCompleted,
-    isOverdue: !!debt.due_date && !isCompleted && new Date(debt.due_date) < new Date(),
+    isOverdue: !!debt.due_date && !isCompleted && debt.due_date < localYMD(),
     paidAmount,
     pct: debt.amount > 0 ? Math.min((paidAmount / debt.amount) * 100, 100) : 0,
     barColor: isCompleted ? MONEY_IN : isLend ? BRAND_HEX : BORROWED_HEX,

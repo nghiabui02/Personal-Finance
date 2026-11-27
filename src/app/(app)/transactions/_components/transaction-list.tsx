@@ -120,6 +120,8 @@ export function TransactionList({
   const hasMore  = displayCount < filtered.length
   const groups   = groupByDate(visible)
 
+  // Re-observed after every page: the observer only reports changes, so a
+  // sentinel that stays on screen after a short page would never load the next.
   useEffect(() => {
     const sentinel = sentinelRef.current
     if (!sentinel) return
@@ -129,7 +131,7 @@ export function TransactionList({
     )
     observer.observe(sentinel)
     return () => observer.disconnect()
-  }, [hasMore])
+  }, [hasMore, displayCount, filterKey])
 
   return (
     <div className="flex flex-col min-h-0 flex-1">

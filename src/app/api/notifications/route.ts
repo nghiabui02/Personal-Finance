@@ -46,11 +46,11 @@ export const GET = withAuth(async (_request, { supabase, user }) => {
 
   const [
     budgetRows,
-    { data: debtRows },
-    { data: recurringRows },
-    { data: goalRows },
-    { data: creditWallets },
-    { data: stateRows },
+    debtResult,
+    recurringResult,
+    goalResult,
+    creditResult,
+    stateResult,
   ] = await Promise.all([
     getBudgetsForMonth(supabase, user.id, localYM()).then(rows => rows.filter(b => b.active)),
     supabase.from('debts')
@@ -73,6 +73,16 @@ export const GET = withAuth(async (_request, { supabase, user }) => {
       .select('notification_id, read_at, dismissed_at')
       .eq('user_id', user.id),
   ])
+
+  // A failed read would look like "no such notifications", and the clean-up
+  // below would then delete the read/dismissed state of every one of them.
+  const failed = [debtResult, recurringResult, goalResult, creditResult, stateResult].find(r => r.error)
+  if (failed?.error) return supabaseError(failed.error)
+  const debtRows = debtResult.data
+  const recurringRows = recurringResult.data
+  const goalRows = goalResult.data
+  const creditWallets = creditResult.data
+  const stateRows = stateResult.data
 
   const notifications: Omit<AppNotification, 'read'>[] = []
 

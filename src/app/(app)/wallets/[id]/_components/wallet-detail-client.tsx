@@ -43,6 +43,13 @@ export default function WalletDetailClient({
 
   const [transactions, setTransactions] = useState(initialTransactions)
   const [hasMore, setHasMore] = useState(initialHasMore)
+  // A refresh after reconciling sends a new first page; drop the old list for it.
+  const [prevInitialTransactions, setPrevInitialTransactions] = useState(initialTransactions)
+  if (initialTransactions !== prevInitialTransactions) {
+    setPrevInitialTransactions(initialTransactions)
+    setTransactions(initialTransactions)
+    setHasMore(initialHasMore)
+  }
   const loadingRef = useRef(false)
   const sentinelRef = useRef<HTMLDivElement>(null)
 

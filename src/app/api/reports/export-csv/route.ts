@@ -6,7 +6,7 @@ import { getReportingGroup, summarizeNonOperatingFlows } from '@/lib/server/tran
 import { getBudgetsForMonth } from '@/lib/server/budget-rollover'
 import { NextResponse } from 'next/server'
 import { badRequest, withAuth } from '@/lib/server/route'
-import { toYMD } from '@/lib/utils/date'
+import { APP_TIME_ZONE, toYMD } from '@/lib/utils/date'
 import { isYMD } from '@/lib/utils/validation'
 import { sumByType } from '@/lib/utils/totals'
 import { getCategoryName } from '@/i18n/category'
@@ -107,7 +107,7 @@ export const GET = withAuth(async (request, { supabase, user }) => {
   // ── SECTION 1: SUMMARY ─────────────────────────────────────────
   lines.push('=== PERSONAL FINANCE REPORT ===')
   lines.push(row('Report period', `${period.toUpperCase()}: ${startDate} → ${endDate}`))
-  lines.push(row('Exported at', new Date().toLocaleString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' })))
+  lines.push(row('Exported at', new Date().toLocaleString('en-CA', { timeZone: APP_TIME_ZONE })))
   lines.push('')
   lines.push('=== SUMMARY ===')
   lines.push(row('Metric', 'Value'))
