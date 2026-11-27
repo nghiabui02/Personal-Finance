@@ -1,4 +1,5 @@
 /** CSV statement parsing shared by the review screen and the import endpoint. */
+import { isUuid } from '@/lib/utils/validation'
 export const MAX_CSV_BYTES = 1024 * 1024
 export const MAX_IMPORT_ROWS = 500
 export const MAX_TITLE_LENGTH = 500
@@ -45,10 +46,6 @@ export class CsvError extends Error {
     this.key = key
     this.params = params
   }
-}
-
-export function isUuid(value: unknown): value is string {
-  return typeof value === 'string' && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value)
 }
 
 function csvError(row: number, key: string, params: Record<string, string | number> = {}): never {

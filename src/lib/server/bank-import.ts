@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
-  CsvError, MAX_CSV_BYTES, isUuid, parseCsv, readStatement,
+  CsvError, MAX_CSV_BYTES, parseCsv, readStatement,
   type CsvMapping, type StatementRow,
 } from '@/lib/imports/bank-csv'
+import { isUuid } from '@/lib/utils/validation'
 
 /** Reparse the original file server-side; reviewed amounts and identities cannot be edited. */
 export function parseImportRequest(body: unknown) {

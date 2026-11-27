@@ -1,11 +1,10 @@
 import { sumRemaining } from '@/lib/utils/totals'
+import type { PeriodType } from '@/lib/utils/period'
 
 /**
  * The figures the spending analysis stands on: the period's length and the
  * balance sheet. No database access — the route loads the rows.
  */
-
-export type PeriodType = 'week' | 'month' | 'quarter' | 'year'
 
 // Days actually covered by a period starting at `start` — used for the
 // per-day average. Months/quarters vary in length, so 30/91 constants would

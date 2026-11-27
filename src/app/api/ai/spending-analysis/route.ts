@@ -8,7 +8,8 @@ import { isRateLimited, ONE_MINUTE_MS } from '@/lib/server/rate-limit'
 import { askForJson, createGroqClient } from '@/lib/server/groq'
 import { localYMD, shiftLocalDate } from '@/lib/utils/date'
 import { sumAmounts } from '@/lib/utils/totals'
-import { summarizeBalanceSheet, type PeriodType } from '@/lib/server/spending-analysis'
+import { summarizeBalanceSheet } from '@/lib/server/spending-analysis'
+import type { PeriodType } from '@/lib/utils/period'
 import { buildAnalysisPrompt } from '@/lib/server/spending-analysis-prompt'
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))

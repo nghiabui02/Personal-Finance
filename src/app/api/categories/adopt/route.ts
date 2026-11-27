@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { isUuid } from '@/lib/imports/bank-csv'
+import { isUuid } from '@/lib/utils/validation'
 import { badRequest, rpcError, withAuth } from '@/lib/server/route'
 
 /** Adoption and reactivation share one atomic, idempotent database operation. */

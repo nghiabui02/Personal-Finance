@@ -6,6 +6,7 @@ import { askForJson, createGroqClient } from '@/lib/server/groq'
 import { getCategories } from '@/lib/server/queries'
 import { isDebtCategoryKey } from '@/lib/constants'
 import { localYMD } from '@/lib/utils/date'
+import { isYMD } from '@/lib/utils/validation'
 
 /**
  * Turns one line of everyday text into a draft transaction:
@@ -99,7 +100,7 @@ export const POST = withAuth(async (request, { supabase, user }) => {
   // The model is told to pick from the lists, but never trusted to have done so.
   const categoryId = categoryList.some(c => c.id === draft.user_category_id) ? String(draft.user_category_id) : null
   const walletId = walletList.some(w => w.id === draft.wallet_id) ? String(draft.wallet_id) : null
-  const date = typeof draft.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(draft.date) ? draft.date : null
+  const date = isYMD(draft.date) ? draft.date : null
 
   return NextResponse.json({
     type: draft.type === 'income' ? 'income' : 'expense',

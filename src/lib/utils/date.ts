@@ -49,6 +49,13 @@ export function toYMD(date: Date): string {
   return `${date.getFullYear()}-${m}-${d}`
 }
 
+// Shifts a YYYY-MM month by N months.
+export function shiftMonth(month: string, by: number): string {
+  const [y, m] = month.split('-').map(Number)
+  const d = new Date(y, m - 1 + by, 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
 // Shifts a local YYYY-MM-DD by N days.
 export function shiftLocalDate(localDateStr: string, days: number): string {
   const [y, m, d] = localDateStr.split('-').map(Number)

@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 import { NextResponse } from 'next/server'
 import { badRequest, rpcError, withAuth } from '@/lib/server/route'
-import { isUuid } from '@/lib/imports/bank-csv'
+import { isUuid } from '@/lib/utils/validation'
 import { MAX_BULK_TRANSACTIONS } from '@/lib/constants'
 
 /**

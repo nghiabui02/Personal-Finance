@@ -1,7 +1,26 @@
-import { formatVND } from '@/lib/utils/currency'
+'use client'
+import { useLocale, useTranslations } from 'next-intl'
 
-/** The line above a day's transactions: the day, and what it came to. */
-export function DateGroupHeader({ label, net }: { label: string; net: number }) {
+import { formatVND } from '@/lib/utils/currency'
+import { localYMD, shiftLocalDate } from '@/lib/utils/date'
+
+/** "Today", "Yesterday", else "Tue, Nov 10" — with the year only when it isn't this year. */
+function useDayLabel(date: string): string {
+  const t = useTranslations('common')
+  const locale = useLocale()
+  const today = localYMD()
+  if (date === today) return t('today')
+  if (date === shiftLocalDate(today, -1)) return t('yesterday')
+  const [y, m, d] = date.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString(locale, {
+    weekday: 'short', day: 'numeric', month: 'short',
+    year: date.slice(0, 4) !== today.slice(0, 4) ? 'numeric' : undefined,
+  })
+}
+
+/** The line above a day's transactions: the day (YYYY-MM-DD), and what it came to. */
+export function DateGroupHeader({ date, net }: { date: string; net: number }) {
+  const label = useDayLabel(date)
   return (
     <div className="flex items-center justify-between mb-2">
       <p className="eyebrow text-gray-400 dark:text-gray-500">

@@ -7,6 +7,7 @@ import { getBudgetsForMonth } from '@/lib/server/budget-rollover'
 import { NextResponse } from 'next/server'
 import { badRequest, withAuth } from '@/lib/server/route'
 import { toYMD } from '@/lib/utils/date'
+import { isYMD } from '@/lib/utils/validation'
 import { sumByType } from '@/lib/utils/totals'
 import { getCategoryName } from '@/i18n/category'
 import { getLocale } from 'next-intl/server'
@@ -38,7 +39,7 @@ export const GET = withAuth(async (request, { supabase, user }) => {
   const period = searchParams.get('period') ?? 'month'
   const start  = searchParams.get('start') ?? toYMD(new Date())
   if (period !== 'week' && period !== 'month' && period !== 'quarter' && period !== 'year') return badRequest('invalidPeriod')
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return badRequest('invalidStartDate')
+  if (!isYMD(start)) return badRequest('invalidStartDate')
   const { startDate, endDate } = getDateRange(period, start)
 
   const [txRows, walletRows] = await Promise.all([

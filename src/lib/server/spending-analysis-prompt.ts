@@ -1,7 +1,8 @@
 import type { Locale } from '@/i18n/locale'
 import { localYMD } from '@/lib/utils/date'
 import { sumAmounts } from '@/lib/utils/totals'
-import { periodLengthInDays, type BalanceSheet, type DebtRow, type PeriodType } from './spending-analysis'
+import type { PeriodType } from '@/lib/utils/period'
+import { periodLengthInDays, type BalanceSheet, type DebtRow } from './spending-analysis'
 
 /**
  * The prompt the spending analysis sends to the model, built without touching

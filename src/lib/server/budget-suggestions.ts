@@ -1,7 +1,7 @@
 import { readAllById } from './read-all-by-id'
 import { getMonthlyExpenses } from './transaction-reporting'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { monthRange } from '@/lib/utils/date'
+import { monthRange, shiftMonth } from '@/lib/utils/date'
 import type { CategoryRef } from '@/lib/types'
 
 /**
@@ -24,12 +24,6 @@ export interface BudgetSuggestion {
   amount: number
   /** How many of the looked-back months had spending here. */
   monthsObserved: number
-}
-
-function shiftMonth(month: string, by: number): string {
-  const [y, m] = month.split('-').map(Number)
-  const d = new Date(y, m - 1 + by, 1)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
 /**

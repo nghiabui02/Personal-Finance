@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { withAuth, badRequest, notFound, rpcError } from '@/lib/server/route'
 import { ensureSystemCategory } from '@/lib/server/system-categories'
 import { localYMD } from '@/lib/utils/date'
-import { isUuid } from '@/lib/imports/bank-csv'
+import { isUuid } from '@/lib/utils/validation'
 
 /**
  * Bring a wallet in line with the real balance read off the bank.

@@ -8,22 +8,10 @@ import { useEffect, useRef, useState } from 'react'
 import { ReconcileModal } from '../../_components/reconcile-modal'
 import { type Category } from '@/lib/api/categories'
 import { formatVND } from '@/lib/utils/currency'
-import { localYMD, shiftLocalDate } from '@/lib/utils/date'
 import { walletsApi, type Wallet, type WalletTransaction, WALLET_TYPE_ICONS } from '@/lib/api/wallets'
 import { DateGroupHeader } from '@/components/ui/date-group-header'
 import { netOf } from '@/lib/utils/totals'
 import { SignedAmount } from '@/components/ui/signed-amount'
-
-function formatDateHeader(dateStr: string, locale: string): string {
-  const today = localYMD()
-  if (dateStr === today) return locale === 'en' ? 'Today' : 'Hôm nay'
-  if (dateStr === shiftLocalDate(today, -1)) return locale === 'en' ? 'Yesterday' : 'Hôm qua'
-  const [y, m, d] = dateStr.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString(locale, {
-    weekday: 'short', day: 'numeric', month: 'short',
-    year: dateStr.slice(0, 4) !== today.slice(0, 4) ? 'numeric' : undefined,
-  })
-}
 
 const TransferIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -161,7 +149,7 @@ export default function WalletDetailClient({
         <div className="space-y-4">
           {groups.map(([date, txs]) => (
             <div key={date}>
-              <DateGroupHeader label={formatDateHeader(date, locale)} net={netOf(txs)} />
+              <DateGroupHeader date={date} net={netOf(txs)} />
 
               <div className="bg-white dark:bg-gray-900 rounded-2xl border border-hairline divide-y divide-hairline">
                 {txs.map(tx => {

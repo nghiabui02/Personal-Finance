@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { localYMD, monthRange } from '@/lib/utils/date'
+import { localYMD, monthRange, shiftMonth } from '@/lib/utils/date'
 import { getMonthlyExpenses } from './transaction-reporting'
 
 /**
@@ -25,12 +25,6 @@ export interface SpendingPace {
   daysLeft: number
   /** Trailing monthly average expense, over whole months only. */
   monthlyAverage: number
-}
-
-function shiftMonth(month: string, by: number): string {
-  const [y, m] = month.split('-').map(Number)
-  const d = new Date(y, m - 1 + by, 1)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
 export async function getSpendingPace(

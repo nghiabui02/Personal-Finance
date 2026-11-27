@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from 'react'
 import { EmptyState } from '@/components/ui/empty-state'
 import { TabGroup } from '@/components/ui/tab-group'
 import { type Transaction } from '@/lib/api/transactions'
-import { formatWeekdayMonthDay, localYMD, shiftLocalDate } from '@/lib/utils/date'
 import { TransactionRow } from './transaction-row'
 import { DateGroupHeader } from '@/components/ui/date-group-header'
 import { netOf } from '@/lib/utils/totals'
@@ -14,15 +13,6 @@ import { netOf } from '@/lib/utils/totals'
 export type Filter = 'all' | 'income' | 'expense'
 
 const PAGE_SIZE = 10
-
-function formatDateHeader(dateStr: string, locale: string): string {
-  const today = localYMD()
-  const yesterday = shiftLocalDate(today, -1)
-  if (dateStr === today) return locale === 'en' ? 'Today' : 'Hôm nay'
-  if (dateStr === yesterday) return locale === 'en' ? 'Yesterday' : 'Hôm qua'
-  const [y, m, d] = dateStr.split('-').map(Number)
-  return formatWeekdayMonthDay(new Date(y, m - 1, d), locale)
-}
 
 function groupByDate(transactions: Transaction[]): [string, Transaction[]][] {
   const map = new Map<string, Transaction[]>()
@@ -108,7 +98,6 @@ export function TransactionList({
    *  chip would stay selected out of sight. */
   onClearSelection: () => void
 }) {
-  const locale = useLocale()
   const t = useTranslations('transactions')
   const [displayCount, setDisplayCount] = useState(PAGE_SIZE)
   const [selectedCategoryId, setSelectedCategoryId] = useState('')
@@ -172,7 +161,7 @@ export function TransactionList({
           <div className="space-y-4">
             {groups.map(([date, txs], groupIdx) => (
               <div key={date} className="animate-fade-up" style={{ animationDelay: `${groupIdx * 40}ms` }}>
-                <DateGroupHeader label={formatDateHeader(date, locale)} net={netOf(txs)} />
+                <DateGroupHeader date={date} net={netOf(txs)} />
 
                 <div className="bg-white dark:bg-gray-900 rounded-2xl border border-hairline divide-y divide-hairline">
                   {txs.map(tx => (
