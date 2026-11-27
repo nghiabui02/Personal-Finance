@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { getLocale, getTranslations } from 'next-intl/server'
-import { NextIntlClientProvider } from 'next-intl'
+import { ClientMessages } from '@/i18n/client-messages'
 import Providers from "./providers";
 import "./globals.css";
 
@@ -46,7 +46,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="h-full bg-gray-50 dark:bg-gray-950">
-        <NextIntlClientProvider><Providers>{children}</Providers></NextIntlClientProvider>
+        <ClientMessages><Providers>{children}</Providers></ClientMessages>
       </body>
     </html>
   );
