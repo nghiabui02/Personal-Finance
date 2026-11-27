@@ -4,8 +4,8 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import { formatVND } from '@/lib/utils/currency'
 import { SectionCard, SectionEmpty } from '@/components/ui/section-card'
+import dynamic from 'next/dynamic'
 import { useState } from 'react'
-import { Pie, PieChart, ResponsiveContainer, Sector, type PieSectorShapeProps } from 'recharts'
 import { CATEGORY_PALETTE } from '@/lib/utils/colors'
 import type { CategoryRef } from '@/lib/types'
 
@@ -13,7 +13,10 @@ type CategorySpend = CategoryRef & {
   amount: number
 }
 
-const ACTIVE_SECTOR_GROWTH = 5
+const SpendingPie = dynamic(() => import('./spending-pie'), {
+  ssr: false,
+  loading: () => <div className="h-55" />,
+})
 
 export function SpendingChart({ data: categories, totalExpense }: { data: CategorySpend[]; totalExpense: number }) {
   const locale = useLocale()
@@ -35,9 +38,6 @@ export function SpendingChart({ data: categories, totalExpense }: { data: Catego
   }))
 
   const active = activeIndex !== null ? chartData[activeIndex] : null
-  const renderSector = (props: PieSectorShapeProps) => (
-    <Sector {...props} outerRadius={props.outerRadius + (props.index === activeIndex ? ACTIVE_SECTOR_GROWTH : 0)} />
-  )
   const pct = active && totalExpense > 0
     ? ((active.amount / totalExpense) * 100).toFixed(0)
     : null
@@ -49,23 +49,7 @@ export function SpendingChart({ data: categories, totalExpense }: { data: Catego
       className="flex flex-col flex-1"
     >
       <div className="relative">
-        <ResponsiveContainer width="100%" height={220}>
-          <PieChart>
-            <Pie
-              data={chartData}
-              cx="50%"
-              cy="50%"
-              innerRadius={68}
-              outerRadius={100}
-              paddingAngle={2}
-              dataKey="amount"
-              strokeWidth={0}
-              shape={renderSector}
-              onMouseEnter={(_, index) => setActiveIndex(index)}
-              onMouseLeave={() => setActiveIndex(null)}
-            />
-          </PieChart>
-        </ResponsiveContainer>
+        <SpendingPie data={chartData} activeIndex={activeIndex} onActiveChange={setActiveIndex} />
 
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="text-center px-2">
