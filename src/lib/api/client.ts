@@ -29,7 +29,8 @@ export async function apiFetch<T = unknown>(
 
   if (res.status === 401) {
     await fetch('/api/auth/sign-out', { method: 'POST' }).catch(() => {})
-    window.location.href = '/login'
+    // Full reload on purpose: drops every piece of client state from the expired session
+    window.location.replace('/login')
     throw new ApiError(401, t('sessionExpired'))
   }
 
