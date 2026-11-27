@@ -4,32 +4,16 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import { formatVND } from '@/lib/utils/currency'
 import { SectionCard, SectionEmpty } from '@/components/ui/section-card'
-import React, { useState } from 'react'
-import { Pie as PieBase, PieChart, ResponsiveContainer, Sector } from 'recharts'
+import { useState } from 'react'
+import { Pie, PieChart, ResponsiveContainer, Sector, type PieSectorShapeProps } from 'recharts'
 import { CATEGORY_PALETTE } from '@/lib/utils/colors'
 import type { CategoryRef } from '@/lib/types'
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const Pie = PieBase as React.ComponentType<any>
 
 type CategorySpend = CategoryRef & {
   amount: number
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const renderActiveShape = (props: any) => {
-  const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill } = props
-  return (
-    <Sector
-      cx={cx} cy={cy}
-      innerRadius={innerRadius}
-      outerRadius={outerRadius + 5}
-      startAngle={startAngle}
-      endAngle={endAngle}
-      fill={fill}
-    />
-  )
-}
+const ACTIVE_SECTOR_GROWTH = 5
 
 export function SpendingChart({ data: categories, totalExpense }: { data: CategorySpend[]; totalExpense: number }) {
   const locale = useLocale()
@@ -51,6 +35,9 @@ export function SpendingChart({ data: categories, totalExpense }: { data: Catego
   }))
 
   const active = activeIndex !== null ? chartData[activeIndex] : null
+  const renderSector = (props: PieSectorShapeProps) => (
+    <Sector {...props} outerRadius={props.outerRadius + (props.index === activeIndex ? ACTIVE_SECTOR_GROWTH : 0)} />
+  )
   const pct = active && totalExpense > 0
     ? ((active.amount / totalExpense) * 100).toFixed(0)
     : null
@@ -73,9 +60,8 @@ export function SpendingChart({ data: categories, totalExpense }: { data: Catego
               paddingAngle={2}
               dataKey="amount"
               strokeWidth={0}
-              activeIndex={activeIndex ?? undefined}
-              activeShape={renderActiveShape}
-              onMouseEnter={(_: unknown, index: number) => setActiveIndex(index)}
+              shape={renderSector}
+              onMouseEnter={(_, index) => setActiveIndex(index)}
               onMouseLeave={() => setActiveIndex(null)}
             />
           </PieChart>

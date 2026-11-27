@@ -3,21 +3,21 @@ import { useTranslations } from 'next-intl'
 
 import { formatVND } from '@/lib/utils/currency'
 import type { NetWorthSnapshot as Snapshot } from '@/lib/types'
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts'
 
 function formatDate(dateStr: string) {
   const [, m, d] = dateStr.split('-').map(Number)
   return `${d}/${m}`
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function CustomTooltip({ active, payload, label }: any) {
+function CustomTooltip({ active, payload, label }: TooltipContentProps) {
   if (!active || !payload?.length) return null
+  const value = Number(payload[0].value)
   return (
     <div className="bg-white dark:bg-gray-900 border border-hairline rounded-xl px-3 py-2 shadow-sm">
       <p className="text-[10px] text-gray-400 mb-0.5">{label}</p>
-      <p className={`text-sm font-semibold tabular-nums ${payload[0].value >= 0 ? 'text-brand' : 'text-rose-600 dark:text-rose-400'}`}>
-        {formatVND(payload[0].value)}
+      <p className={`text-sm font-semibold tabular-nums ${value >= 0 ? 'text-brand' : 'text-rose-600 dark:text-rose-400'}`}>
+        {formatVND(value)}
       </p>
     </div>
   )
@@ -60,7 +60,7 @@ export function NetWorthChart({ snapshots }: { snapshots: Snapshot[] }) {
             interval="preserveStartEnd"
           />
           <YAxis hide domain={['auto', 'auto']} />
-          <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#e5e7eb', strokeWidth: 1 }} />
+          <Tooltip content={CustomTooltip} cursor={{ stroke: '#e5e7eb', strokeWidth: 1 }} />
           <Area
             type="monotone"
             dataKey="value"
