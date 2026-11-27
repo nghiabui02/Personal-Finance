@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { withAuth, badRequest, noContent, rpcError } from '@/lib/server/route'
-import { transactionWithRelations } from '@/lib/server/rpc-result'
+import { firstTransaction } from '@/lib/server/rpc-result'
 import { transactionRpcParams } from '@/lib/server/rpc-params'
 
 export const PATCH = withAuth<{ id: string }>(async (request, { supabase, params }) => {
@@ -16,7 +16,7 @@ export const PATCH = withAuth<{ id: string }>(async (request, { supabase, params
 
   if (error) return rpcError(error)
 
-  return NextResponse.json(await transactionWithRelations(supabase, data))
+  return NextResponse.json(firstTransaction(data) ?? data)
 })
 
 export const DELETE = withAuth<{ id: string }>(async (_request, { supabase, params }) => {

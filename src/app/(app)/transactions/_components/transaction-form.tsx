@@ -77,7 +77,7 @@ export function TransactionForm({ editing, categories, wallets, debts, frequent 
         user_category_id: categoryId || undefined,
         wallet_id: walletId || undefined,
         transaction_date: date,
-        note: note || (selectedDebt ? `Repayment to ${selectedDebt.person_name}` : undefined),
+        note: note || undefined,
         // Folded into this one transaction — the server stores amount + fee
         // as the total, so the list shows a single row, not a separate fee row.
         bank_fee: fee > 0 ? fee : undefined,

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { withAuth, badRequest, rpcError } from '@/lib/server/route'
-import { transactionWithRelations } from '@/lib/server/rpc-result'
+import { firstTransaction } from '@/lib/server/rpc-result'
 import { transactionRpcParams } from '@/lib/server/rpc-params'
 
 export const POST = withAuth(async (request, { supabase }) => {
@@ -14,5 +14,5 @@ export const POST = withAuth(async (request, { supabase }) => {
 
   if (error) return rpcError(error)
 
-  return NextResponse.json(await transactionWithRelations(supabase, data), { status: 201 })
+  return NextResponse.json(firstTransaction(data) ?? data, { status: 201 })
 })

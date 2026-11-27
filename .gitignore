@@ -55,3 +55,6 @@ next-env.d.ts
 .DS_Store
 # local planning notes — not shared in the repo
 /doc/
+
+# Supabase CLI local state
+/supabase/.temp/
