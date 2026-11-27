@@ -9,7 +9,7 @@ import { getNetWorthSnapshot } from '@/lib/server/net-worth'
 import { getBudgetsForMonth } from '@/lib/server/budget-rollover'
 import { getDateRange, getPeriodSummary } from '@/lib/server/period-summary'
 import { getReportTotals, summarizeOperatingTotals, summarizeNonOperatingFlows, getNonOperatingCategoryIds, onlyOperatingTransactions, type ReportTotal } from '@/lib/server/transaction-reporting'
-import { getMondayOfLocalWeek, localYMD, shiftLocalDate } from '@/lib/utils/date'
+import { formatWeekdayShort, getMondayOfLocalWeek, localYMD, shiftLocalDate } from '@/lib/utils/date'
 import type { PeriodType } from '@/lib/utils/period'
 import type { CategoryRef, NetWorthSnapshot } from '@/lib/types'
 import ReportsClient from './_components/reports-client'
@@ -59,7 +59,7 @@ function buildChartData(txs: ReportTotal[], period: PeriodType, startDate: strin
     return Array.from({ length: 7 }, (_, i) => {
       const ymd = shiftLocalDate(startDate, i)
       const [y, m, d] = ymd.split('-').map(Number)
-      const label = new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: 'short' })
+      const label = formatWeekdayShort(new Date(y, m - 1, d), locale)
       const day   = txs.filter(t => t.transaction_date === ymd)
       return { label, income: sumByType(day, 'income'), expense: sumByType(day, 'expense') }
     })

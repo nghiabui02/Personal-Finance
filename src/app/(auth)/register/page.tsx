@@ -32,7 +32,12 @@ export default function RegisterPage() {
     <AuthCard>
       <AuthHeading title={t('createAccount')}>{t('startManagingYourFinancesToday')}</AuthHeading>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form
+        // POST, so a submit that lands before hydration keeps the password out of the URL and logs
+        method="post"
+        onSubmit={handleSubmit}
+        className="space-y-4"
+      >
         <Input label={t('email')} name="email" type="email" autoComplete="email" required placeholder="you@example.com" />
         <Input label={t('password')} name="password" type="password" autoComplete="new-password" required placeholder={t('atLeast6Characters')} />
         <FormError message={error} />

@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useAnchoredPanel, useOutsideClose } from './use-anchored-panel'
-import { formatMonthYear, toYMD } from '@/lib/utils/date'
+import { formatMonthYear, formatWeekdayShort, toYMD } from '@/lib/utils/date'
 
 // Week starts Monday
 
@@ -63,7 +63,7 @@ const PANEL_MIN_WIDTH = 268
 
 export function DatePicker({ label, name, value, onChange, required }: DatePickerProps) {
   const locale = useLocale()
-  const weekdays = Array.from({ length: 7 }, (_, index) => new Date(2026, 0, 5 + index).toLocaleDateString(locale, { weekday: 'short' }))
+  const weekdays = Array.from({ length: 7 }, (_, index) => formatWeekdayShort(new Date(2026, 0, 5 + index), locale))
   const t = useTranslations('common')
   const [open, setOpen]         = useState(false)
   const [viewYear, setViewYear]     = useState(new Date().getFullYear())

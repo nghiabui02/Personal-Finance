@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import { LoadingContent, useNavigation, usePendingSearchParam } from '@/components/ui/navigation-loading'
 import { type Transaction } from '@/lib/api/transactions'
-import { formatMonthYear, formatWeekdayMonthDay, localYMD } from '@/lib/utils/date'
+import { formatMonthYear, formatWeekdayMonthDay, formatWeekdayShort, localYMD } from '@/lib/utils/date'
 
 interface TransactionCalendarProps {
   transactions: Transaction[]
@@ -28,7 +28,7 @@ export function TransactionCalendar({
   onSelectDate,
 }: TransactionCalendarProps) {
   const locale = useLocale()
-  const weekdays = Array.from({ length: 7 }, (_, index) => new Date(2026, 0, 5 + index).toLocaleDateString(locale, { weekday: 'short' }))
+  const weekdays = Array.from({ length: 7 }, (_, index) => formatWeekdayShort(new Date(2026, 0, 5 + index), locale))
   const t = useTranslations('transactions')
   const router = useNavigation()
   const selectedPeriod = usePendingSearchParam('month', period)

@@ -52,7 +52,12 @@ export default function ForgotPasswordPage() {
         <>
           <AuthHeading title={t('forgotPassword')}>{t('enterYourEmailAndWeLlSendAResetLink')}</AuthHeading>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form
+            // POST, so a submit that lands before hydration keeps the password out of the URL and logs
+            method="post"
+            onSubmit={handleSubmit}
+            className="space-y-4"
+          >
             <Input
               label={t('email')}
               name="email"

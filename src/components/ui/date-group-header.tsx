@@ -2,7 +2,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 
 import { formatVND } from '@/lib/utils/currency'
-import { localYMD, shiftLocalDate } from '@/lib/utils/date'
+import { formatMonthDayYear, formatWeekdayMonthDay, formatWeekdayShort, localYMD, shiftLocalDate } from '@/lib/utils/date'
 
 /** "Today", "Yesterday", else "Tue, Nov 10" — with the year only when it isn't this year. */
 function useDayLabel(date: string): string {
@@ -12,10 +12,10 @@ function useDayLabel(date: string): string {
   if (date === today) return t('today')
   if (date === shiftLocalDate(today, -1)) return t('yesterday')
   const [y, m, d] = date.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString(locale, {
-    weekday: 'short', day: 'numeric', month: 'short',
-    year: date.slice(0, 4) !== today.slice(0, 4) ? 'numeric' : undefined,
-  })
+  const day = new Date(y, m - 1, d)
+  return date.slice(0, 4) === today.slice(0, 4)
+    ? formatWeekdayMonthDay(day, locale)
+    : `${formatWeekdayShort(day, locale)}, ${formatMonthDayYear(day, locale)}`
 }
 
 /** The line above a day's transactions: the day (YYYY-MM-DD), and what it came to. */

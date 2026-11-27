@@ -52,7 +52,12 @@ function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form
+      // POST, so a submit that lands before hydration keeps the password out of the URL and logs
+      method="post"
+      onSubmit={handleSubmit}
+      className="space-y-4"
+    >
       <Input label={t('email')} name="email" type="email" autoComplete="email" required placeholder="you@example.com" />
       <div className="space-y-1">
         <Input label={t('password')} name="password" type="password" autoComplete="current-password" required placeholder="••••••••" />

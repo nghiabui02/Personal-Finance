@@ -87,7 +87,21 @@ export function formatMonthDayYear(date: Date, locale = 'vi'): string {
   return date.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
+// Short weekday names, Sunday first. Fixed here rather than read from Intl: Node
+// and browsers ship different CLDR data for Vietnamese ("Thứ 5" vs "Th 5"), and a
+// label rendered on the server must come out the same in the browser or React
+// throws away the server HTML (hydration error #418).
+const WEEKDAYS_SHORT: Record<string, string[]> = {
+  vi: ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'],
+  en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+}
+
+/** "Tue" */
+export function formatWeekdayShort(date: Date, locale = 'vi'): string {
+  return (WEEKDAYS_SHORT[locale] ?? WEEKDAYS_SHORT.vi)[date.getDay()]
+}
+
 /** "Tue, Nov 10" */
 export function formatWeekdayMonthDay(date: Date, locale = 'vi'): string {
-  return date.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })
+  return `${formatWeekdayShort(date, locale)}, ${formatMonthDay(date, locale)}`
 }

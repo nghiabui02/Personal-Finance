@@ -45,7 +45,12 @@ export default function ResetPasswordPage() {
     <AuthCard>
       <AuthHeading title={t('setNewPassword')}>{t('chooseAStrongPasswordForYourAccount')}</AuthHeading>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form
+        // POST, so a submit that lands before hydration keeps the password out of the URL and logs
+        method="post"
+        onSubmit={handleSubmit}
+        className="space-y-4"
+      >
         <Input
           label={t('newPassword')}
           name="password"
