@@ -1,7 +1,7 @@
 import { getCategoryName } from '@/i18n/category'
 import { NextResponse } from 'next/server'
-import { withAuth, badRequest, jsonError, tooManyRequests } from '@/lib/server/route'
-import { isRateLimited, ONE_MINUTE_MS } from '@/lib/server/rate-limit'
+import { withAuth, badRequest, jsonError, readJsonBody, tooManyRequests } from '@/lib/server/route'
+import { isUserRateLimited, ONE_MINUTE_MS } from '@/lib/server/rate-limit'
 import { askForJson, createGroqClient } from '@/lib/server/groq'
 import { getCategories } from '@/lib/server/queries'
 import { isDebtCategoryKey } from '@/lib/constants'
@@ -20,6 +20,8 @@ import { isYMD } from '@/lib/utils/validation'
  */
 
 const MAX_INPUT_CHARS = 600
+// MAX_INPUT_CHARS of 4-byte characters plus the JSON around them.
+const MAX_BODY_BYTES = 4 * 1024
 
 // Every call is a paid model request. Far above what typing one line at a time
 // reaches; low enough that a stuck client cannot drain the quota.
@@ -51,14 +53,14 @@ Respond with JSON only:
 {'type':"expense|income",'amount':number,"user_category_id":string|null,"wallet_id":string|null,'note':string|null,'date':"YYYY-MM-DD"|null,'confidence':number}`
 
 export const POST = withAuth(async (request, { supabase, user }) => {
-  if (isRateLimited(request, { key: `ai-parse:${user.id}`, limit: PARSES_PER_MINUTE, windowMs: ONE_MINUTE_MS })) {
+  if (await isUserRateLimited(supabase, { bucket: 'ai-parse', limit: PARSES_PER_MINUTE, windowMs: ONE_MINUTE_MS })) {
     return tooManyRequests('tooManyRequestsWaitAMinuteOrFillTheFormInBy')
   }
 
   const groq = createGroqClient()
   if (!groq) return jsonError(500, 'groqIsNotConfigured')
 
-  const { text } = await request.json()
+  const { text } = await readJsonBody(request, MAX_BODY_BYTES)
   const input = typeof text === 'string' ? text.trim() : ''
   if (!input) return badRequest('typeWhatYouSpentOrPasteABankMessage')
   if (input.length > MAX_INPUT_CHARS) return badRequest('thatTextIsTooLongToReadAsOneTransaction')

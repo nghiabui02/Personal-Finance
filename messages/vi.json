@@ -868,6 +868,7 @@
     "notFound": "Không tìm thấy dữ liệu.",
     "tooManyAttemptsPleaseTryAgainLater": "Quá nhiều lần thử. Vui lòng thử lại sau.",
     "invalidJsonBody": "Dữ liệu gửi lên không phải JSON hợp lệ.",
+    "requestTooLarge": "Dữ liệu gửi lên quá lớn.",
     "internalServerError": "Đã xảy ra lỗi hệ thống. Vui lòng thử lại.",
     "emailNotConfirmed": "Xác nhận email trước khi đăng nhập.",
     "accountExists": "Email này đã có tài khoản.",

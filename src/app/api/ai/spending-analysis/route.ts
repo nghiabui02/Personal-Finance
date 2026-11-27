@@ -3,8 +3,8 @@ import { normalizeLocale } from '@/i18n/locale'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getMonthlyExpenses } from '@/lib/server/transaction-reporting'
 import { NextResponse } from 'next/server'
-import { withAuth, jsonError, tooManyRequests } from '@/lib/server/route'
-import { isRateLimited, ONE_MINUTE_MS } from '@/lib/server/rate-limit'
+import { withAuth, jsonError, readJsonBody, tooManyRequests } from '@/lib/server/route'
+import { isUserRateLimited, ONE_MINUTE_MS } from '@/lib/server/rate-limit'
 import { askForJson, createGroqClient } from '@/lib/server/groq'
 import { localYMD, shiftLocalDate } from '@/lib/utils/date'
 import { sumAmounts } from '@/lib/utils/totals'
@@ -18,6 +18,10 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 // Browsing periods stays well under this; a stuck client does not.
 const ANALYSES_PER_MINUTE = 20
 
+// A year of daily timeline points plus the category, budget and transaction
+// lists the reports screen sends comes to a few tens of KB.
+const MAX_BODY_BYTES = 128 * 1024
+
 /** Operating expense of the week before the one starting at `weekStart`. The
  *  score always compares with that week, never with the comparison period the
  *  user picked, so it does not jump around as they browse comparisons. */
@@ -29,7 +33,7 @@ async function getPreviousWeekExpense(
 }
 
 export const POST = withAuth(async (request, { supabase, user }) => {
-  if (isRateLimited(request, { key: `ai-analysis:${user.id}`, limit: ANALYSES_PER_MINUTE, windowMs: ONE_MINUTE_MS })) {
+  if (await isUserRateLimited(supabase, { bucket: 'ai-analysis', limit: ANALYSES_PER_MINUTE, windowMs: ONE_MINUTE_MS })) {
     return tooManyRequests('tooManyRequestsTryAgainInAMinute')
   }
 
@@ -37,7 +41,7 @@ export const POST = withAuth(async (request, { supabase, user }) => {
   const groq = createGroqClient()
   if (!groq) return jsonError(500, 'groqIsNotConfigured')
 
-  const { periodLabel, period, start, totalIncome, totalExpense, categories, budgets, previous, topTransactions, timeline, netWorthInfo, force } = await request.json()
+  const { periodLabel, period, start, totalIncome, totalExpense, categories, budgets, previous, topTransactions, timeline, netWorthInfo, force } = await readJsonBody(request, MAX_BODY_BYTES)
   const periodType: PeriodType = period ?? 'month'
 
   // Balance-sheet snapshot fetched server-side — the client only knows the

@@ -90,6 +90,27 @@ export async function deleteOwnedRow(
   return noContent()
 }
 
+/** Thrown by readJsonBody; the route wrappers answer it with 413. */
+class PayloadTooLargeError extends Error {}
+
+/**
+ * request.json() with a size cap, for routes whose body ends up in a paid model
+ * prompt. The platform's own body limit is megabytes; this keeps a prompt to
+ * what the app's own screens send.
+ */
+export async function readJsonBody(request: NextRequest, maxBytes: number) {
+  const text = await request.text()
+  if (new TextEncoder().encode(text).length > maxBytes) throw new PayloadTooLargeError()
+  return JSON.parse(text)
+}
+
+function routeFailure(request: NextRequest, err: unknown): Promise<NextResponse> {
+  if (err instanceof PayloadTooLargeError) return jsonError(413, 'requestTooLarge')
+  console.error(`[api] ${request.method} ${request.nextUrl.pathname} failed:`, err)
+  if (err instanceof SyntaxError) return badRequest("invalidJsonBody")
+  return jsonError(500, "internalServerError")
+}
+
 // Wraps a route handler with the auth check every private route needs,
 // resolves dynamic params, and turns uncaught errors into logged 500s
 // instead of opaque crashes.
@@ -106,9 +127,7 @@ export function withAuth<P = Record<string, never>>(
     try {
       return await handler(request, { supabase, user, params })
     } catch (err) {
-      console.error(`[api] ${request.method} ${request.nextUrl.pathname} failed:`, err)
-      if (err instanceof SyntaxError) return badRequest("invalidJsonBody")
-      return jsonError(500, "internalServerError")
+      return routeFailure(request, err)
     }
   }
 }
@@ -122,9 +141,7 @@ export function withRoute(
     try {
       return await handler(request)
     } catch (err) {
-      console.error(`[api] ${request.method} ${request.nextUrl.pathname} failed:`, err)
-      if (err instanceof SyntaxError) return badRequest("invalidJsonBody")
-      return jsonError(500, "internalServerError")
+      return routeFailure(request, err)
     }
   }
 }

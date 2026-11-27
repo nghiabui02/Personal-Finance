@@ -868,6 +868,7 @@
     "notFound": "Not found.",
     "tooManyAttemptsPleaseTryAgainLater": "Too many attempts. Please try again later.",
     "invalidJsonBody": "Invalid JSON body.",
+    "requestTooLarge": "The request is too large.",
     "internalServerError": "Internal server error",
     "emailNotConfirmed": "Confirm your email before signing in.",
     "accountExists": "An account with this email already exists.",
